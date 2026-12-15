@@ -7,6 +7,32 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: none;
+}
+
+.xh-views > svg,
+.xh-views > span {
+  pointer-events: auto;
+  cursor: help;
+}
+
+.xh-views:is(:hover, :focus-visible) > * {
+  color: #1d9bf0;
+}
+
+.xh-views-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  width: max-content;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #15202b;
+  color: #fff;
+  box-shadow: 0 2px 8px #0003, 0 0 0 1px #ffffff30;
+  font: 600 13px/18px TwitterChirp, -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .xh-views > svg {

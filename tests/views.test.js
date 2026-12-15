@@ -42,16 +42,55 @@ function post(count, id = '1899000000000000001') {
   return { id_str: id, views: { count } };
 }
 
-test('renders after like and keeps the exact value in a tooltip', async t => {
-  const {add, flush} = setup(t);
+test('pointer entry shows the exact count immediately outside the article', async t => {
+  const {add, flush, window} = setup(t);
   const a = add(post('12345'));
   await flush();
   const badge = a.querySelector('.xh-views');
   assert.equal(badge.previousElementSibling.firstChild.dataset.testid, 'like');
   assert.equal(badge.nextElementSibling.firstChild.dataset.testid, 'bookmark');
   assert.equal(badge.textContent, '1.2만');
-  assert.equal(badge.title, '조회수 12,345회');
-  assert.equal(badge.getAttribute('aria-label'), badge.title);
+  assert.equal(badge.title, '');
+  assert.equal(badge.getAttribute('aria-label'), '조회수 12,345회');
+  badge.dispatchEvent(new window.Event('pointerenter'));
+  const tip = window.document.querySelector('body > .xh-views-tooltip');
+  assert.equal(tip.textContent, '조회수 12,345회');
+  badge.dispatchEvent(new window.Event('pointerleave'));
+  assert.equal(tip.isConnected, false);
+});
+
+test('tooltip follows count updates and disappears when a post is removed', async t => {
+  const {add, flush, window} = setup(t);
+  const tweet = post(329896);
+  const a = add(tweet);
+  await flush();
+  const badge = a.querySelector('.xh-views');
+  badge.dispatchEvent(new window.Event('pointerenter'));
+  const tip = window.document.querySelector('.xh-views-tooltip');
+  assert.equal(tip.textContent, '조회수 329,896회');
+  tweet.views.count++;
+  a.querySelector('button').setAttribute('aria-label', 'Reply');
+  await flush();
+  assert.equal(tip.textContent, '조회수 329,897회');
+  a.remove();
+  await flush();
+  assert.equal(tip.isConnected, false);
+});
+
+test('focus shows the tooltip, Escape and scrolling dismiss it', async t => {
+  const {window, add, flush} = setup(t);
+  const a = add(post(0));
+  await flush();
+  const badge = a.querySelector('.xh-views');
+  badge.focus();
+  const tip = window.document.querySelector('.xh-views-tooltip');
+  assert.equal(tip.textContent, '조회수 0회');
+  window.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Escape'}));
+  assert.equal(tip.isConnected, false);
+  badge.dispatchEvent(new window.Event('pointerenter'));
+  assert.equal(tip.isConnected, true);
+  window.dispatchEvent(new window.Event('scroll'));
+  assert.equal(tip.isConnected, false);
 });
 
 test('new posts, recycled cells and action bar rerenders', async t => {

@@ -36,10 +36,44 @@
     }
   }
 
+  // Render outside the timeline so X's clipped, translated cells cannot hide it.
+  const tooltip = document.createElement('div');
+  tooltip.className = 'xh-views-tooltip';
+  tooltip.setAttribute('role', 'tooltip');
+  let activeBadge;
+
+  function hideTooltip() {
+    if (!activeBadge) return;
+    activeBadge = undefined;
+    tooltip.remove();
+  }
+
+  function showTooltip(badge) {
+    activeBadge = badge;
+    tooltip.textContent = badge.getAttribute('aria-label');
+    if (!tooltip.isConnected) document.body.append(tooltip);
+    const rect = badge.lastElementChild.getBoundingClientRect();
+    const { width, height } = tooltip.getBoundingClientRect();
+    const left = rect.left + (rect.width - width) / 2;
+    const top = rect.top - height - 8;
+    tooltip.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)) + 'px';
+    tooltip.style.top = (top >= 8 ? top : rect.bottom + 8) + 'px';
+  }
+
   function createBadge() {
     const badge = document.createElement('div');
     badge.className = 'xh-views';
     badge.setAttribute('role', 'img');
+    badge.tabIndex = 0;
+    const show = () => showTooltip(badge);
+    const hide = () => { if (activeBadge === badge) hideTooltip(); };
+    badge.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') show();
+    });
+    badge.addEventListener('pointerleave', hide);
+    badge.addEventListener('pointercancel', hide);
+    badge.addEventListener('focus', show);
+    badge.addEventListener('blur', hide);
     const ns = 'http://www.w3.org/2000/svg';
     const chart = document.createElementNS(ns, 'svg');
     chart.setAttribute('viewBox', '0 0 24 24');
@@ -71,14 +105,14 @@
     while (slot.parentElement !== bar) slot = slot.parentElement;
     const badge = existing ?? createBadge();
     const label = `조회수 ${exact.format(count)}회`;
-    if (badge.title !== label) {
-      badge.title = label;
+    if (badge.getAttribute('aria-label') !== label) {
       badge.setAttribute('aria-label', label);
       badge.lastElementChild.textContent = count < 10000 ? exact.format(count) : compact.format(count);
     }
     const icon = bar.querySelector('[data-testid="reply"] svg, [data-testid="bookmark"] svg');
     if (icon) badge.style.color = getComputedStyle(icon).color;
     if (slot.nextElementSibling !== badge) slot.after(badge);
+    if (activeBadge === badge) showTooltip(badge);
   }
 
   const pending = new Set();
@@ -100,6 +134,7 @@
         if (article.isConnected) update(article);
       }
     }
+    if (activeBadge && !activeBadge.isConnected) hideTooltip();
     pending.clear();
   }
 
@@ -118,7 +153,14 @@
         else node.querySelectorAll(ARTICLE).forEach(a => pending.add(a));
       }
     }
+    if (activeBadge && !activeBadge.isConnected) hideTooltip();
     if (pending.size || !location.pathname.startsWith('/home')) schedule();
+  });
+  window.addEventListener('scroll', hideTooltip, { capture: true, passive: true });
+  window.addEventListener('resize', hideTooltip);
+  window.addEventListener('blur', hideTooltip);
+  window.addEventListener('keydown', event => {
+    if (activeBadge && event.key === 'Escape') hideTooltip();
   });
   observer.observe(document.documentElement, {
     subtree: true, childList: true, attributeFilter: ['href', 'data-testid', 'aria-label']

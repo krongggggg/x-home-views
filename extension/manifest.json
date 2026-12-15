@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X 홈 조회수",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "X 홈 타임라인에서 좋아요 옆에 게시물 조회수를 표시합니다. 숫자 위에 마우스를 올리면 정확한 조회수가 보입니다.",
   "minimum_chrome_version": "111",
   "icons": {
