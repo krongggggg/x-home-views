@@ -1,0 +1,12 @@
+{
+  "name": "x-home-views",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "package": "cd extension && zip -q -X -FS ../x-home-views.zip manifest.json views.js views.css icons/*.png"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}

@@ -1,0 +1,26 @@
+.xh-views {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0%;
+  min-width: max-content;
+  font-family: TwitterChirp, -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xh-views > svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+
+.xh-views > span {
+  font-size: 0.867em;
+  padding-inline: 4px;
+}
+
+@media (max-width: 450px) {
+  .xh-views > svg { width: 1em; }
+  .xh-views > span { padding-inline: 2px; }
+}
