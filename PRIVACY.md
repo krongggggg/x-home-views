@@ -1,24 +1,24 @@
-# X 홈 조회수 개인정보 처리방침
+# Privacy policy for View Counts for X Home
 
-시행일 2026년 12월 15일 · 버전 1.0.0
+Effective December 17, 2026 · Version 1.1.0
 
-**X 홈 조회수**는 X 홈에서 게시물 조회수를 표시하는 독립적인 브라우저 확장 프로그램입니다.
+View Counts for X Home is an independent Chrome extension. It displays view counts on the X Home timeline.
 
-## 브라우저에서 처리하는 정보
+## What the extension reads
 
-홈 화면에 표시된 게시물의 링크에서 게시물 번호를 읽고, X가 해당 탭에 이미 불러온 게시물 번호와 조회수를 대조합니다. 화면에 조회수를 표시하는 데 필요한 정보만 탭의 메모리에서 처리합니다. 재게시물의 경우 원문 번호와 조회수를 사용합니다.
+The extension checks the current page path on x.com to tell when you are on Home. It reads the post ID from a post link, matches it to the view count X has already loaded in the current tab, and displays that number. For a repost, it uses the original post’s ID and count.
 
-X는 새로고침 없이 화면이 바뀌는 웹사이트입니다. 다른 화면에서 홈으로 이동하는 경우도 지원하기 위해 `https://x.com/*`에서 스크립트를 실행합니다. 조회수 표시는 홈 화면에서만 작동합니다.
+X can switch between pages without reloading. The extension runs on `https://x.com/*` so it can detect when you return to Home. It displays counts only on the Home timeline.
 
-## 보관 및 공유
+## How the extension handles data
 
-- 확장 프로그램은 게시물 정보나 개인 정보를 브라우저 저장소 또는 서버에 저장하지 않습니다.
-- 개발자나 제3자에게 정보를 전송, 공유 또는 판매하지 않습니다.
-- 쿠키, 계정 자격 증명, 인터넷 방문 기록을 요청하지 않습니다. 분석 도구, 광고, 외부 실행 코드를 포함하지 않습니다.
-- 확장 프로그램을 사용 중지하거나 삭제한 뒤 열려 있던 X 탭을 새로고침하면 작동이 중단됩니다.
+- It processes website content in the current tab’s memory. It does not save post data or personal information to browser storage or a server.
+- It makes no network requests and does not send, sell, or share data with the developer or anyone else.
+- It does not request cookies, credentials, or browsing history. It includes no ads, analytics, or remote code.
+- You can disable or remove the extension and reload any open X tabs to stop it.
 
-이 방침은 이 확장 프로그램에 적용됩니다. X 서비스 자체의 데이터 처리는 X의 개인정보 처리방침을 따릅니다.
+This policy covers the extension. X’s own privacy policy governs your use of X.
 
-## 문의
+## Contact
 
-[GitHub Issues](https://github.com/krongggggg/x-home-views/issues)에서 문의할 수 있습니다. 공개 게시판이므로 계정 정보나 개인 정보는 올리지 마세요.
+Ask a question or report a problem on [GitHub Issues](https://github.com/krongggggg/x-home-views/issues). Issues are public. Please omit personal information, account details, and private posts.

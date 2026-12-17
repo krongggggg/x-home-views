@@ -49,12 +49,12 @@ test('pointer entry shows the exact count immediately outside the article', asyn
   const badge = a.querySelector('.xh-views');
   assert.equal(badge.previousElementSibling.firstChild.dataset.testid, 'like');
   assert.equal(badge.nextElementSibling.firstChild.dataset.testid, 'bookmark');
-  assert.equal(badge.textContent, '1.2만');
+  assert.equal(badge.textContent, '12.3K');
   assert.equal(badge.title, '');
-  assert.equal(badge.getAttribute('aria-label'), '조회수 12,345회');
+  assert.equal(badge.getAttribute('aria-label'), '12,345 views');
   badge.dispatchEvent(new window.Event('pointerenter'));
   const tip = window.document.querySelector('body > .xh-views-tooltip');
-  assert.equal(tip.textContent, '조회수 12,345회');
+  assert.equal(tip.textContent, '12,345 views');
   badge.dispatchEvent(new window.Event('pointerleave'));
   assert.equal(tip.isConnected, false);
 });
@@ -67,11 +67,11 @@ test('tooltip follows count updates and disappears when a post is removed', asyn
   const badge = a.querySelector('.xh-views');
   badge.dispatchEvent(new window.Event('pointerenter'));
   const tip = window.document.querySelector('.xh-views-tooltip');
-  assert.equal(tip.textContent, '조회수 329,896회');
+  assert.equal(tip.textContent, '329,896 views');
   tweet.views.count++;
   a.querySelector('button').setAttribute('aria-label', 'Reply');
   await flush();
-  assert.equal(tip.textContent, '조회수 329,897회');
+  assert.equal(tip.textContent, '329,897 views');
   a.remove();
   await flush();
   assert.equal(tip.isConnected, false);
@@ -84,7 +84,7 @@ test('focus shows the tooltip, Escape and scrolling dismiss it', async t => {
   const badge = a.querySelector('.xh-views');
   badge.focus();
   const tip = window.document.querySelector('.xh-views-tooltip');
-  assert.equal(tip.textContent, '조회수 0회');
+  assert.equal(tip.textContent, '0 views');
   window.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Escape'}));
   assert.equal(tip.isConnected, false);
   badge.dispatchEvent(new window.Event('pointerenter'));
@@ -105,7 +105,7 @@ test('new posts, recycled cells and action bar rerenders', async t => {
   a.__reactFiber$test.return.memoizedProps.tweet = post(9999, '1899000000000000002');
   a.querySelector('button[data-testid=like]').dataset.testid = 'unlike';
   await flush();
-  assert.equal(a.querySelector('.xh-views').textContent, '9,999');
+  assert.equal(a.querySelector('.xh-views').textContent, '10K');
   a.querySelector('.xh-views').remove();
   await flush();
   assert.equal(a.querySelectorAll('.xh-views').length, 1);
@@ -155,5 +155,33 @@ test('navigation to and from home without reloading the document', async t => {
     window.dispatchEvent(new window.PopStateEvent('popstate'));
     await flush();
     assert.equal(article.querySelectorAll('.xh-views').length, path.startsWith('/home') ? 1 : 0);
+  }
+});
+
+test('English display, singular views and compact units on a non-English site', async t => {
+  const {window, add, flush} = setup(t);
+  window.document.documentElement.lang = 'ar';
+  window.document.documentElement.dir = 'rtl';
+  const cases = [
+    [1, '1', '1 view'],
+    [999, '999', '999 views'],
+    [1000, '1K', '1,000 views'],
+    [12400, '12.4K', '12,400 views'],
+    [1223456, '1.2M', '1,223,456 views'],
+    [4123456789, '4.1B', '4,123,456,789 views']
+  ];
+  for (const [count, short, full] of cases) {
+    const article = add(post(count));
+    await flush();
+    const badge = article.querySelector('.xh-views');
+    assert.equal(badge.textContent, short);
+    assert.equal(badge.lang, 'en');
+    assert.equal(badge.dir, 'ltr');
+    assert.equal(badge.getAttribute('aria-label'), full);
+    badge.focus();
+    const tip = window.document.querySelector('.xh-views-tooltip');
+    assert.equal(tip.textContent, full);
+    assert.equal(tip.lang, 'en');
+    assert.equal(tip.dir, 'ltr');
   }
 });

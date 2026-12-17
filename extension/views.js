@@ -3,8 +3,8 @@
 
   const ARTICLE = 'article[data-testid="tweet"]';
   const BADGE = '.xh-views';
-  const exact = new Intl.NumberFormat('ko-KR');
-  const compact = new Intl.NumberFormat('ko-KR', {
+  const exact = new Intl.NumberFormat('en-US');
+  const compact = new Intl.NumberFormat('en-US', {
     notation: 'compact', maximumFractionDigits: 1
   });
 
@@ -40,6 +40,8 @@
   const tooltip = document.createElement('div');
   tooltip.className = 'xh-views-tooltip';
   tooltip.setAttribute('role', 'tooltip');
+  tooltip.lang = 'en';
+  tooltip.dir = 'ltr';
   let activeBadge;
 
   function hideTooltip() {
@@ -64,6 +66,8 @@
     const badge = document.createElement('div');
     badge.className = 'xh-views';
     badge.setAttribute('role', 'img');
+    badge.lang = 'en';
+    badge.dir = 'ltr';
     badge.tabIndex = 0;
     const show = () => showTooltip(badge);
     const hide = () => { if (activeBadge === badge) hideTooltip(); };
@@ -104,10 +108,10 @@
     let slot = like;
     while (slot.parentElement !== bar) slot = slot.parentElement;
     const badge = existing ?? createBadge();
-    const label = `조회수 ${exact.format(count)}회`;
+    const label = `${exact.format(count)} ${count === 1 ? 'view' : 'views'}`;
     if (badge.getAttribute('aria-label') !== label) {
       badge.setAttribute('aria-label', label);
-      badge.lastElementChild.textContent = count < 10000 ? exact.format(count) : compact.format(count);
+      badge.lastElementChild.textContent = count < 1000 ? exact.format(count) : compact.format(count);
     }
     const icon = bar.querySelector('[data-testid="reply"] svg, [data-testid="bookmark"] svg');
     if (icon) badge.style.color = getComputedStyle(icon).color;
